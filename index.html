@@ -1,0 +1,579 @@
+
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>SOLUTA | Monitoring Selada</title>
+
+  <!-- CSS utama dashboard -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Library grafik -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Library MQTT -->
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <!-- Firebase tanpa Authentication -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+</head>
+
+<body class="auth-pending">
+
+  <!-- HEADER -->
+  <header>
+
+    <div class="brand">
+      <b>S</b>
+
+      <div>
+        <strong>SOLUTA</strong>
+        <small>Monitoring Hidroponik Selada</small>
+      </div>
+    </div>
+
+    <div class="connection-wrap">
+      <i id="dot"></i>
+      <span id="connection">Menghubungkan MQTT...</span>
+    </div>
+    <button id="logoutBtn" class="logout-btn" type="button" title="Keluar dari dashboard">
+      Logout
+    </button>
+
+
+  </header>
+
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+
+      <div>
+        <small>SISTEM HIDROPONIK CERDAS</small>
+
+        <h1>Monitoring Nutrisi Selada</h1>
+
+        <p>
+          Pantau PPM dan atur pemberian nutrisi serta sirkulasi.
+        </p>
+      </div>
+
+      <div class="device">
+
+        <small>STATUS PERANGKAT</small>
+
+        <b id="deviceStatus">Menunggu ESP32</b>
+
+        <small id="lastSeen">Belum ada data</small>
+
+      </div>
+
+    </section>
+
+
+    <!-- TIGA KARTU UTAMA -->
+    <section class="stats">
+
+      <!-- PPM SEKARANG -->
+      <article>
+
+        <small>PPM SEKARANG</small>
+
+        <strong>
+          <span id="ppm">—</span>
+          <em>ppm</em>
+        </strong>
+
+        <p id="sensorInfo">Menunggu data sensor</p>
+
+      </article>
+
+
+      <!-- TARGET PPM -->
+      <article>
+
+        <small>TARGET PPM</small>
+
+        <strong>
+          <span id="targetView">800</span>
+          <em>ppm</em>
+        </strong>
+
+        <p>Target nutrisi</p>
+
+      </article>
+
+
+      <!-- MODE -->
+      <article>
+
+        <small>MODE</small>
+
+        <strong class="mode" id="modeView">Manual</strong>
+
+        <p id="modeDesc">Kontrol kalibrasi pompa</p>
+
+      </article>
+
+    </section>
+
+
+    <!-- GRAFIK PPM -->
+    <section class="panel">
+
+      <div class="heading">
+
+        <div>
+          <small>PEMANTAUAN</small>
+
+          <h2>Grafik PPM · 24 jam terakhir</h2>
+        </div>
+
+        <span id="historyCount">Memuat data...</span>
+
+      </div>
+
+      <div class="chart">
+        <canvas id="ppmChart"></canvas>
+      </div>
+
+      <p class="note">
+        Riwayat dicatat ESP32 setiap 5 menit.
+        Grafik menampilkan rata-rata data dalam interval 30 menit.
+      </p>
+
+    </section>
+
+
+    <!-- KOLOM PENGOPERASIAN DAN KONFIGURASI -->
+    <div class="columns">
+
+
+      <!-- MODE SISTEM -->
+      <section class="panel">
+
+        <div class="heading">
+
+          <div>
+            <small>PENGOPERASIAN</small>
+            <h2>Mode Sistem</h2>
+          </div>
+
+          <span id="modeFeedback">
+            Menunggu status perangkat
+          </span>
+
+        </div>
+
+
+        <!-- TOMBOL AUTO DAN MANUAL -->
+        <div class="switch mode-switch">
+
+          <button
+            id="autoBtn"
+            type="button"
+            aria-pressed="false">
+            Otomatis
+          </button>
+
+          <button
+            id="manualBtn"
+            type="button"
+            class="selected"
+            aria-pressed="true">
+            Manual
+          </button>
+
+        </div>
+
+
+        <p class="note" id="modeHelp">
+          Manual digunakan untuk menguji/kalibrasi pompa.
+          Hanya satu pompa dapat menyala pada satu waktu.
+        </p>
+
+
+        <!-- KONTROL EMPAT POMPA -->
+        <div class="pump-list">
+
+          <!-- POMPA A -->
+          <div class="pump-row">
+
+            <div>
+              <b>Pompa Nutrisi A</b>
+              <small>Relay GPIO 16</small>
+            </div>
+
+            <label class="toggle">
+              <input
+                id="pumpA"
+                type="checkbox"
+                disabled
+              >
+              <span></span>
+            </label>
+
+            <b id="aStatus" class="state">OFF</b>
+
+          </div>
+
+
+          <!-- POMPA B -->
+          <div class="pump-row">
+
+            <div>
+              <b>Pompa Nutrisi B</b>
+              <small>Relay GPIO 17</small>
+            </div>
+
+            <label class="toggle">
+              <input
+                id="pumpB"
+                type="checkbox"
+                disabled
+              >
+              <span></span>
+            </label>
+
+            <b id="bStatus" class="state">OFF</b>
+
+          </div>
+
+
+          <!-- POMPA SIRKULASI -->
+          <div class="pump-row">
+
+            <div>
+              <b>Pompa Sirkulasi</b>
+              <small>Relay GPIO 18</small>
+            </div>
+
+            <label class="toggle">
+              <input
+                id="pumpCirc"
+                type="checkbox"
+                disabled
+              >
+              <span></span>
+            </label>
+
+            <b id="cStatus" class="state">OFF</b>
+
+          </div>
+
+
+          <!-- POMPA MIXER -->
+          <div class="pump-row">
+
+            <div>
+              <b>Pompa Mixer</b>
+              <small>Relay GPIO 19</small>
+            </div>
+
+            <label class="toggle">
+              <input
+                id="pumpMix"
+                type="checkbox"
+                disabled
+              >
+              <span></span>
+            </label>
+
+            <b id="mStatus" class="state">OFF</b>
+
+          </div>
+
+        </div>
+
+
+        <p class="note">
+          Saklar hanya aktif dalam mode Manual.
+          Saat satu pompa ON, pompa lain otomatis ditolak
+          sampai pompa aktif dimatikan.
+        </p>
+
+      </section>
+
+
+      <!-- KONFIGURASI NUTRISI -->
+      <section class="panel">
+
+        <div class="heading">
+
+          <div>
+            <small>KONFIGURASI</small>
+            <h2>Target & Dosis Nutrisi</h2>
+          </div>
+
+        </div>
+
+
+        <label>
+          Target PPM
+
+          <input
+            id="target"
+            type="number"
+            min="100"
+            max="2500"
+            value="800"
+          >
+        </label>
+
+
+        <div class="fields">
+
+          <label>
+            Durasi Nutrisi A (detik)
+
+            <input
+              id="doseASec"
+              type="number"
+              min="1"
+              max="120"
+              value="2"
+            >
+          </label>
+
+          <label>
+            Durasi Nutrisi B (detik)
+
+            <input
+              id="doseBSec"
+              type="number"
+              min="1"
+              max="120"
+              value="2"
+            >
+          </label>
+
+        </div>
+
+
+        <div class="fields">
+
+          <label>
+            Mix awal (detik)
+
+            <input
+              id="mixBefore"
+              type="number"
+              min="0"
+              max="600"
+              value="10"
+            >
+          </label>
+
+          <label>
+            Mix setelah A (detik)
+
+            <input
+              id="mixAfterA"
+              type="number"
+              min="0"
+              max="600"
+              value="30"
+            >
+          </label>
+
+        </div>
+
+
+        <div class="fields">
+
+          <label>
+            Jeda A ke B (detik)
+
+            <input
+              id="gapAB"
+              type="number"
+              min="0"
+              max="1800"
+              value="30"
+            >
+          </label>
+
+          <label>
+            Mix setelah B (detik)
+
+            <input
+              id="mixAfterB"
+              type="number"
+              min="0"
+              max="900"
+              value="60"
+            >
+          </label>
+
+        </div>
+
+
+        <label>
+          Stabilisasi setelah dosing (menit)
+
+          <input
+            id="stabilizeMin"
+            type="number"
+            min="1"
+            max="180"
+            value="10"
+          >
+        </label>
+
+
+        <button class="wide" id="saveNutrients">
+          Simpan Pengaturan
+        </button>
+
+
+        <p class="note">
+          Nilai awal hanya contoh uji, bukan resep nutrisi selada.
+          Kalibrasikan debit pompa dan volume tandon
+          sebelum mengaktifkan Auto.
+        </p>
+
+      </section>
+
+    </div>
+
+
+    <!-- JADWAL SIRKULASI -->
+    <section class="panel">
+
+      <div class="heading">
+
+        <div>
+          <small>SIRKULASI</small>
+          <h2>Jadwal Pompa Sirkulasi</h2>
+        </div>
+
+        <span id="scheduleState">Jadwal mati</span>
+
+      </div>
+
+
+      <div class="fields">
+
+        <label>
+          Durasi ON (menit)
+
+          <input
+            id="circOn"
+            type="number"
+            min="1"
+            max="600"
+            value="15"
+          >
+        </label>
+
+        <label>
+          Durasi OFF (menit)
+
+          <input
+            id="circOff"
+            type="number"
+            min="1"
+            max="600"
+            value="45"
+          >
+        </label>
+
+      </div>
+
+
+      <div class="buttons">
+
+        <button id="saveSchedule">
+          Simpan Jadwal
+        </button>
+
+        <button class="light" id="toggleSchedule">
+          Aktifkan Jadwal Auto
+        </button>
+
+      </div>
+
+
+      <p class="note">
+        Jadwal hanya berjalan pada mode Auto.
+        Sirkulasi dijeda selama rangkaian dosing dan stabilisasi,
+        lalu siklus ON dimulai kembali.
+      </p>
+
+    </section>
+
+
+    <!-- PENGATURAN KONEKSI -->
+    <section class="panel connection-panel">
+
+      <div class="heading">
+
+        <div>
+          <small>PENGATURAN KONEKSI</small>
+          <h2>Perangkat & Firebase</h2>
+        </div>
+
+      </div>
+
+
+      <div class="fields">
+
+        <label>
+          Device ID
+
+          <input
+            id="deviceId"
+            value="soluta-hidroponik-01"
+          >
+        </label>
+
+        <label>
+          Firebase Database URL
+
+          <input
+            id="dbUrl"
+            placeholder="https://PROJECT-default-rtdb.REGION.firebasedatabase.app"
+          >
+        </label>
+
+      </div>
+
+
+      <button class="light" id="reconnect">
+        Sambungkan ulang MQTT
+      </button>
+
+
+      <p class="note">
+        Device ID harus sama dengan firmware.
+        Firebase prototipe memakai akses publik tanpa Authentication.
+        Batasi penggunaan untuk pengujian;
+        amankan Rules sebelum hosting publik.
+      </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+      SOLUTA · ESP32 · EMQX MQTT · Firebase Realtime Database
+    </footer>
+
+  </main>
+
+
+  <!-- NOTIFIKASI -->
+  <div id="toast" role="status"></div>
+
+
+  <!-- JAVASCRIPT UTAMA -->
+  <script src="auth-client.js"></script>
+
+</body>
+</html>
