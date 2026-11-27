@@ -1,105 +1,85 @@
-
 <!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#173c2d">
+  <meta name="theme-color" content="#f3f7f4">
   <title>Login | SOLUTA</title>
   <link rel="stylesheet" href="/style.css">
 
   <style>
-    /* Gaya khusus halaman login SOLUTA */
+    /* Semua aturan di bawah hanya berlaku untuk halaman login. */
     body.login-page {
       min-height: 100vh;
       min-height: 100svh;
       display: grid;
       place-items: center;
       padding: 24px 18px;
-      background:
-        radial-gradient(circle at 12% 8%, #e5f1e9 0, transparent 34%),
-        radial-gradient(circle at 90% 92%, #e7f1e9 0, transparent 32%),
-        var(--bg);
+      background: var(--bg);
     }
 
-    .login-card {
+    .login-page main.login-card {
       width: min(100%, 420px);
+      max-width: 420px;
       margin: auto;
-      overflow: hidden;
+      padding: 34px 32px 27px;
+      overflow: visible;
       background: #fff;
       border: 1px solid var(--line);
-      border-radius: 20px;
-      box-shadow: 0 18px 48px rgba(25, 51, 40, .09);
+      border-radius: 18px;
+      box-shadow: 0 14px 38px rgba(25, 51, 40, .07);
     }
 
-    .login-brand {
-      display: grid;
-      justify-items: center;
-      padding: 25px 24px 23px;
-      background: #173c2d;
-      color: #fff;
+    .login-heading {
+      margin: 0 0 25px;
       text-align: center;
     }
 
-    .login-mark {
-      display: grid;
-      place-items: center;
-      width: 52px;
-      height: 52px;
-      margin: 0 0 10px;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 15px;
-      background: rgba(255,255,255,.13);
-      color: #fff;
-      font: 800 28px Manrope, sans-serif;
-    }
-
-    .login-brand h1 {
+    .login-heading h1 {
       margin: 0;
-      color: #fff;
-      font: 800 24px Manrope, sans-serif;
+      color: var(--ink);
+      font: 800 25px Manrope, sans-serif;
       letter-spacing: 2px;
     }
 
-    .login-brand p {
-      margin: 5px 0 0;
-      color: #d0e7d8;
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 1.25px;
+    .login-heading .tagline {
+      margin: 7px 0 0;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
     }
 
-    .login-form {
-      padding: 25px 27px 21px;
-    }
-
-    .login-form h2 {
-      margin: 0 0 5px;
+    .login-heading h2 {
+      margin: 25px 0 6px;
       color: var(--ink);
-      text-align: center;
       font: 800 21px Manrope, sans-serif;
     }
 
     .login-subtitle {
-      margin: 0 0 20px;
+      margin: 0;
       color: var(--muted);
       text-align: center;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.6;
+    }
+
+    .login-form {
+      margin-top: 24px;
     }
 
     .login-form label {
       display: grid;
       gap: 7px;
-      margin: 0 0 14px;
+      margin: 0 0 15px;
       color: #52665a;
       font-size: 12px;
       font-weight: 700;
     }
 
     .login-form input {
-      min-height: 42px;
+      min-height: 43px;
       padding: 10px 12px;
       border: 1px solid #dfe8e1;
       border-radius: 9px;
@@ -107,26 +87,18 @@
       background: #fbfdfb;
       color: var(--ink);
       font: 500 13px 'DM Sans', sans-serif;
-      transition: border-color .15s, box-shadow .15s, background .15s;
-    }
-
-    .login-form input::placeholder {
-      color: #91a097;
     }
 
     .login-form input:focus {
-      border-color: #238454;
+      border-color: var(--green);
       background: #fff;
       box-shadow: 0 0 0 3px rgba(35,132,84,.10);
     }
 
-    .password-wrap {
-      position: relative;
-    }
+    .login-form input::placeholder { color: #91a097; }
 
-    .password-wrap input {
-      padding-right: 76px;
-    }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 76px; }
 
     .show-password {
       position: absolute;
@@ -140,34 +112,19 @@
       font: 700 11px 'DM Sans', sans-serif;
     }
 
-    .show-password:hover {
-      background: #e2eee6;
-    }
-
     .login-submit {
       width: 100%;
-      min-height: 43px;
+      min-height: 44px;
       margin-top: 3px;
       border-radius: 9px;
-      background: #238454;
+      background: var(--green);
       color: #fff;
       font: 700 12px 'DM Sans', sans-serif;
-      letter-spacing: .25px;
-      transition: background .15s, transform .15s;
+      letter-spacing: .3px;
     }
 
-    .login-submit:hover {
-      background: #1d7047;
-    }
-
-    .login-submit:active {
-      transform: translateY(1px);
-    }
-
-    .login-submit:disabled {
-      opacity: .65;
-      cursor: wait;
-    }
+    .login-submit:hover { background: #1d7047; }
+    .login-submit:disabled { opacity: .65; cursor: wait; }
 
     .login-error {
       min-height: 15px;
@@ -179,65 +136,40 @@
     }
 
     .login-footer {
-      margin: 11px 0 0;
+      margin: 20px 0 0;
       color: #89968e;
       text-align: center;
       font-size: 10px;
-      letter-spacing: .1px;
     }
 
-    /* Penyesuaian untuk layar HP */
     @media (max-width: 420px) {
-      body.login-page {
-        padding: 16px 13px;
-      }
-
-      .login-card {
-        border-radius: 17px;
-      }
-
-      .login-brand {
-        padding: 22px 18px 20px;
-      }
-
-      .login-form {
-        padding: 22px 20px 18px;
+      body.login-page { padding: 16px 13px; }
+      .login-page main.login-card {
+        padding: 29px 22px 23px;
+        border-radius: 16px;
       }
     }
 
-    /* Penyesuaian jika layar memiliki tinggi terbatas */
     @media (max-height: 560px) {
-      body.login-page {
-        place-items: start center;
-      }
+      body.login-page { place-items: start center; }
     }
   </style>
 </head>
 
 <body class="login-page">
-
   <main class="login-card">
-
-    <!-- Header SOLUTA -->
-    <header class="login-brand">
-      <div class="login-mark" aria-hidden="true">S</div>
+    <section class="login-heading">
       <h1>SOLUTA</h1>
-      <p>SMART HYDROPONIC MONITORING</p>
-    </header>
-
-    <!-- Form login -->
-    <form class="login-form" id="loginForm">
-
-      <h2>Selamat Datang</h2>
-
+      <p class="tagline">HYDROPONIC MONITORING</p>
+      <br><br>
       <p class="login-subtitle">
         Silakan login untuk mengakses dashboard SOLUTA.
       </p>
+    </section>
 
-      <!-- Username -->
+    <form class="login-form" id="loginForm">
       <label for="username">
         Username
-
         <input
           id="username"
           name="username"
@@ -245,14 +177,11 @@
           autocomplete="username"
           maxlength="80"
           required
-          placeholder="Masukkan username"
-        >
+          placeholder="Masukkan username">
       </label>
 
-      <!-- Password -->
       <label for="password">
         Password
-
         <div class="password-wrap">
           <input
             id="password"
@@ -261,47 +190,26 @@
             autocomplete="current-password"
             maxlength="200"
             required
-            placeholder="Masukkan password"
-          >
-
+            placeholder="Masukkan password">
           <button
             class="show-password"
             type="button"
             id="togglePassword"
-            aria-label="Tampilkan atau sembunyikan password"
-          >
+            aria-label="Tampilkan atau sembunyikan password">
             Lihat
           </button>
         </div>
       </label>
 
-      <!-- Tombol login -->
-      <button
-        class="login-submit"
-        id="loginButton"
-        type="submit"
-      >
+      <button class="login-submit" id="loginButton" type="submit">
         LOGIN
       </button>
 
-      <!-- Pesan error -->
-      <p
-        class="login-error"
-        id="loginError"
-        role="alert"
-        aria-live="polite"
-      ></p>
-
-      <p class="login-footer">
-        SOLUTA · ESP32 · MQTT · Firebase
-      </p>
-
+      <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
     </form>
-
   </main>
 
-  <!-- JavaScript login tetap menggunakan file lama -->
+  <!-- Mekanisme login tetap menggunakan JavaScript yang sama. -->
   <script src="/login.js"></script>
-
 </body>
 </html>
