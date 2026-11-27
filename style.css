@@ -24,3 +24,34 @@ body.auth-pending { visibility: hidden; }
   header { gap: 10px; padding-left: 13px; padding-right: 13px; }
   .logout-btn { margin-left: 4px; padding: 8px 10px; }
 }
+
+
+/* ==========================================================
+   REVISI TAMPILAN SOLUTA
+   Hanya mengatur posisi elemen; tidak mengubah logika aplikasi.
+   ========================================================== */
+
+/* Status MQTT berada di sisi kanan, berdekatan dengan Logout. */
+.connection-wrap {
+  margin-left: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Panel koneksi disembunyikan dari dashboard.
+   Elemen input tetap ada di HTML agar app.js tetap dapat membacanya
+   (deviceId, dbUrl, dan tombol reconnect tidak dihapus). */
+.connection-panel {
+  display: none !important;
+}
+
+/* Header tetap rapi pada layar sempit. */
+@media (max-width: 520px) {
+  header {
+    justify-content: space-between;
+  }
+
+  .connection-wrap {
+    margin-left: auto;
+  }
+}
