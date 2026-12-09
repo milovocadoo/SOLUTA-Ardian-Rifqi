@@ -1244,13 +1244,19 @@ async function loadHistory() {
 // 21. GRAFIK PPM 24 JAM - INTERVAL 30 MENIT
 // ==========================================================
 
+let chartHasScrolled = false;
+
 function draw(rows) {
 
   const now =
     Math.floor(Date.now() / 1000);
 
+  // Bulatkan akhir ke batas 30 menit berikutnya agar label rapi (:00 / :30).
+  const end =
+    Math.floor(now / 1800) * 1800 + 1800;
+
   const start =
-    now - 86400;
+    end - 86400;
 
   // 48 interval x 30 menit.
   const bins = 48;
@@ -1282,12 +1288,12 @@ function draw(rows) {
 
   });
 
-  // Label waktu grafik.
+  // Label waktu grafik (awal tiap interval 30 menit).
   const labels = values.map(
     (_, i) => {
 
       const ts =
-        (start + (i + 1) * 1800) * 1000;
+        (start + i * 1800) * 1000;
 
       return new Date(ts).toLocaleTimeString(
         "id-ID",
@@ -1310,6 +1316,29 @@ function draw(rows) {
 
     }
   );
+
+  const target =
+    Number(config.targetPpm) || 800;
+
+  const targetSeries =
+    Array(bins).fill(target);
+
+  const validValues =
+    data.filter(x => x !== null);
+
+  let yMin = 0;
+  let yMax = Math.max(1000, Math.ceil((target + 200) / 100) * 100);
+
+  if (validValues.length > 0) {
+
+    const minVal = Math.min(...validValues, target);
+    const maxVal = Math.max(...validValues, target);
+    const pad = Math.max(50, Math.round((maxVal - minVal) * 0.2));
+
+    yMin = Math.max(0, Math.floor((minVal - pad) / 50) * 50);
+    yMax = Math.ceil((maxVal + pad) / 50) * 50;
+
+  }
 
   if (chart) {
 
@@ -1348,9 +1377,31 @@ function draw(rows) {
 
             tension: 0.25,
 
-            pointRadius: 2,
+            pointRadius: 3,
+
+            pointHoverRadius: 5,
 
             borderWidth: 2
+
+          },
+
+          {
+
+            data: targetSeries,
+
+            label: "Target PPM",
+
+            borderColor: "rgba(25, 51, 40, 0.45)",
+
+            borderDash: [6, 5],
+
+            borderWidth: 1.5,
+
+            pointRadius: 0,
+
+            pointHoverRadius: 0,
+
+            fill: false
 
           }
 
@@ -1364,23 +1415,55 @@ function draw(rows) {
 
         maintainAspectRatio: false,
 
+        interaction: {
+
+          mode: "index",
+
+          intersect: false
+
+        },
+
         plugins: {
 
           legend: {
-            display: false
+
+            display: true,
+
+            position: "top",
+
+            align: "end",
+
+            labels: {
+
+              boxWidth: 14,
+
+              boxHeight: 2,
+
+              color: "#52665a",
+
+              font: {
+                size: 11
+              }
+
+            }
+
           },
 
           tooltip: {
 
             callbacks: {
 
-              label: context =>
+              label: context => {
 
-                context.raw === null
+                if (context.datasetIndex === 1) {
+                  return `Target: ${context.raw} ppm`;
+                }
 
-                  ? "Tidak ada data"
+                return context.raw === null
+                  ? "Rata-rata: Tidak ada data"
+                  : `Rata-rata: ${context.raw} ppm`;
 
-                  : `${context.raw} ppm`
+              }
 
             }
 
@@ -1392,15 +1475,36 @@ function draw(rows) {
 
           x: {
 
+            grid: {
+              display: false
+            },
+
             ticks: {
-              maxTicksLimit: 8
+              autoSkip: false,
+              maxRotation: 0,
+              minRotation: 0,
+              color: "#718178",
+              font: {
+                size: 11
+              }
             }
 
           },
 
           y: {
 
-            beginAtZero: true
+            min: yMin,
+
+            max: yMax,
+
+            grid: {
+              color: "rgba(25, 51, 40, 0.06)"
+            },
+
+            ticks: {
+              color: "#718178",
+              callback: value => `${value} ppm`
+            }
 
           }
 
@@ -1412,11 +1516,23 @@ function draw(rows) {
 
   );
 
+  // Arahkan scroll ke jam terbaru saat pertama kali grafik digambar.
+  if (!chartHasScrolled) {
+
+    const scroller = $("chartScroll");
+
+    if (scroller) {
+      scroller.scrollLeft = scroller.scrollWidth;
+      chartHasScrolled = true;
+    }
+
+  }
+
   $("historyCount").textContent =
 
     `${rows.length} catatan · ` +
 
-    `${data.filter(x => x !== null).length}/48 interval terisi`;
+    `${validValues.length}/48 interval terisi`;
 
 }
 

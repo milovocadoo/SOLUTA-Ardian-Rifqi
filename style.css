@@ -55,3 +55,22 @@ body.auth-pending { visibility: hidden; }
     margin-left: auto;
   }
 }
+
+/* Grafik 24 jam dapat digeser horizontal agar 48 interval 30 menit tampil penuh. */
+.chart-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
+}
+
+.chart-scroll .chart {
+  min-width: 2160px;
+  height: 270px;
+}
+
+@media (max-width: 720px) {
+  .chart-scroll .chart {
+    height: 235px;
+  }
+}
