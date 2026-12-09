@@ -40,7 +40,7 @@ body.auth-pending { visibility: hidden; }
 
 /* Panel koneksi disembunyikan dari dashboard.
    Elemen input tetap ada di HTML agar app.js tetap dapat membacanya
-   (deviceId, dbUrl, dan tombol reconnect tidak dihapus). */
+   (deviceId dan tombol reconnect tidak dihapus). */
 .connection-panel {
   display: none !important;
 }

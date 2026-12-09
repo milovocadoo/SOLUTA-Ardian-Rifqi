@@ -1065,21 +1065,10 @@ function firebaseInit() {
 
   try {
 
-    // Menggunakan URL yang dimasukkan di website
-    // atau URL dari konfigurasi Firebase.
-    const firebaseConfig = {
-
-      ...FIREBASE_CONFIG,
-
-      databaseURL:
-        $("dbUrl").value.trim() ||
-        FIREBASE_CONFIG.databaseURL
-
-    };
-
+    // Menggunakan URL dari konfigurasi Firebase.
     if (!firebase.apps.length) {
 
-      firebase.initializeApp(firebaseConfig);
+      firebase.initializeApp(FIREBASE_CONFIG);
 
     }
 
@@ -1447,33 +1436,8 @@ $("reconnect").onclick = () => {
 
 $("deviceId").value = deviceId;
 
-$("dbUrl").value =
-
-  localStorage.getItem("solutaDbUrl") ||
-
-  FIREBASE_CONFIG.databaseURL;
-
-// Menyimpan Database URL yang dimasukkan user.
-$("dbUrl").addEventListener(
-
-  "change",
-
-  () => {
-
-    const url = $("dbUrl").value.trim();
-
-    localStorage.setItem(
-      "solutaDbUrl",
-      url
-    );
-
-    toast(
-      "Firebase Database URL disimpan"
-    );
-
-  }
-
-);
+// Hapus override Database URL lama dari versi sebelumnya.
+localStorage.removeItem("solutaDbUrl");
 
 // ==========================================================
 // 24. MENJALANKAN SISTEM
