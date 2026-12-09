@@ -615,6 +615,11 @@ function loadConfig(data) {
       ? "Matikan Jadwal Auto"
       : "Aktifkan Jadwal Auto";
 
+  // Perbarui garis Target PPM pada grafik jika grafik sudah digambar.
+  if (chart) {
+    draw(lastHistoryRows);
+  }
+
 }
 
 // ==========================================================
@@ -1245,8 +1250,11 @@ async function loadHistory() {
 // ==========================================================
 
 let chartHasScrolled = false;
+let lastHistoryRows = [];
 
 function draw(rows) {
+
+  lastHistoryRows = rows;
 
   const now =
     Math.floor(Date.now() / 1000);
