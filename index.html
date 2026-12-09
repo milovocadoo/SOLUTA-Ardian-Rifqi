@@ -51,6 +51,28 @@
 
   <main>
 
+    <!-- NAVIGASI MENU -->
+    <nav class="nav-tabs" aria-label="Menu utama">
+      <button
+        id="tabDashboard"
+        class="nav-tab active"
+        type="button"
+        data-view="dashboard"
+        aria-pressed="true">
+        Dashboard
+      </button>
+      <button
+        id="tabHistory"
+        class="nav-tab"
+        type="button"
+        data-view="history"
+        aria-pressed="false">
+        Riwayat Aktivitas
+      </button>
+    </nav>
+
+    <div id="viewDashboard">
+
     <!-- HERO -->
     <section class="hero">
 
@@ -144,11 +166,6 @@
           <canvas id="ppmChart"></canvas>
         </div>
       </div>
-
-      <p class="note">
-        Riwayat dicatat ESP32 setiap 5 menit.
-        Grafik menampilkan rata-rata data dalam interval 30 menit.
-      </p>
 
     </section>
 
@@ -433,13 +450,6 @@
           Simpan Pengaturan
         </button>
 
-
-        <p class="note">
-          Nilai awal hanya contoh uji, bukan resep nutrisi selada.
-          Kalibrasikan debit pompa dan volume tandon
-          sebelum mengaktifkan Auto.
-        </p>
-
       </section>
 
     </div>
@@ -551,6 +561,47 @@
       </p>
 
     </section>
+
+    </div>
+
+    <!-- MENU RIWAYAT AKTIVITAS -->
+    <div id="viewHistory" class="hidden">
+      <section class="panel">
+        <div class="heading">
+          <div>
+            <small>PEMANTAUAN AKTIVITAS</small>
+            <h2>Riwayat Aktivitas</h2>
+          </div>
+
+          <span id="activityCount">Memuat data...</span>
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Filter mode aktivitas">
+          <button type="button" class="filter-pill active" data-filter="all">Semua</button>
+          <button type="button" class="filter-pill" data-filter="auto">Otomatis</button>
+          <button type="button" class="filter-pill" data-filter="manual">Manual</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="activity-table">
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Mode</th>
+                <th>Aktivitas</th>
+                <th>Pompa Aktif</th>
+                <th>PPM</th>
+              </tr>
+            </thead>
+            <tbody id="activityTableBody">
+              <tr>
+                <td colspan="5" class="activity-empty">Memuat riwayat aktivitas...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
 
 
     <!-- FOOTER -->

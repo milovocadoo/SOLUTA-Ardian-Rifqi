@@ -74,3 +74,154 @@ body.auth-pending { visibility: hidden; }
     height: 235px;
   }
 }
+
+/* Navigasi 2 menu (Dashboard & Riwayat Aktivitas) */
+.hidden {
+  display: none !important;
+}
+
+.nav-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 18px;
+  background: #e9f0eb;
+  border-radius: 12px;
+}
+
+.nav-tab {
+  background: transparent;
+  color: var(--muted);
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+
+.nav-tab.active {
+  background: var(--white);
+  color: var(--green);
+  box-shadow: 0 2px 8px #163c2612;
+}
+
+/* Filter & tabel Riwayat Aktivitas */
+.filter-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filter-pill {
+  background: #edf3ef;
+  color: #315743;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.filter-pill.active {
+  background: var(--green);
+  color: var(--white);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.activity-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+  min-width: 580px;
+}
+
+.activity-table th {
+  padding: 11px 14px;
+  background: #f7faf8;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.activity-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.activity-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.activity-table tbody tr:hover {
+  background: #fbfdfb;
+}
+
+.activity-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.activity-ppm {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.activity-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 28px 14px !important;
+}
+
+.mode-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mode-badge.auto {
+  background: #e7f5ec;
+  color: #1d8050;
+}
+
+.mode-badge.manual {
+  background: #eef2f5;
+  color: #4b5d6b;
+}
+
+.pump-pills {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.pump-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #e7f5ec;
+  color: #1d8050;
+  white-space: nowrap;
+}
+
+.pump-pill.off {
+  background: #f0f2f0;
+  color: #78857d;
+  font-weight: 600;
+}

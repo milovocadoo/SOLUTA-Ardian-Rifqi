@@ -1088,6 +1088,32 @@ function firebaseInit() {
       300000
     );
 
+    // Mendengarkan riwayat aktivitas (100 catatan terbaru).
+    db.ref("hidroponik/riwayatAktivitas")
+      .orderByChild("timestamp")
+      .limitToLast(100)
+      .on(
+        "value",
+        snapshot => {
+          const rows = [];
+          snapshot.forEach(child => {
+            const val = child.val();
+            if (val && Number.isFinite(Number(val.timestamp))) {
+              rows.push(val);
+            }
+          });
+          rows.sort((a, b) => Number(b.timestamp) - Number(a.timestamp));
+          activityRows = rows;
+          renderActivityTable();
+        },
+        error => {
+          console.error("Activity Firebase:", error);
+          if ($("activityCount")) {
+            $("activityCount").textContent = "Gagal membaca Firebase";
+          }
+        }
+      );
+
     // ======================================================
     // LISTENER KONFIGURASI PERMANEN
     // ======================================================
@@ -1543,6 +1569,118 @@ function draw(rows) {
     `${validValues.length}/48 interval terisi`;
 
 }
+
+// ==========================================================
+// 21B. MENU & TABEL RIWAYAT AKTIVITAS
+// ==========================================================
+
+let activityRows = [];
+let activityFilter = "all";
+
+function escapeHtml(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatPumpPills(row) {
+  const active = [];
+  if (row.pompaA) active.push("Pompa A");
+  if (row.pompaB) active.push("Pompa B");
+  if (row.mixer) active.push("Mixer");
+  if (row.sirkulasi) active.push("Sirkulasi");
+
+  if (!active.length) {
+    return '<span class="pump-pill off">Semua OFF</span>';
+  }
+
+  return active
+    .map(name => `<span class="pump-pill">${name}</span>`)
+    .join("");
+}
+
+function renderActivityTable() {
+  const tbody = $("activityTableBody");
+  const countEl = $("activityCount");
+  if (!tbody || !countEl) return;
+
+  const filtered = activityRows.filter(row => {
+    if (activityFilter === "all") return true;
+    return row.mode === activityFilter;
+  });
+
+  countEl.textContent = `${filtered.length} aktivitas`;
+
+  if (!filtered.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="5" class="activity-empty">Belum ada riwayat aktivitas.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map(row => {
+      const tsMs = Number(row.timestamp) * 1000;
+      const timeText = Number.isFinite(tsMs)
+        ? new Date(tsMs).toLocaleString("id-ID", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+          })
+        : "—";
+
+      const isAuto = row.mode === "auto";
+      const modeBadge = `<span class="mode-badge ${isAuto ? "auto" : "manual"}">${isAuto ? "Otomatis" : "Manual"}</span>`;
+
+      const ppmText =
+        row.sensorValid === false || !Number.isFinite(Number(row.ppm))
+          ? "—"
+          : `${Math.round(Number(row.ppm))} ppm`;
+
+      return `
+        <tr>
+          <td class="activity-time">${escapeHtml(timeText)}</td>
+          <td>${modeBadge}</td>
+          <td>${escapeHtml(row.aktivitas || "—")}</td>
+          <td><div class="pump-pills">${formatPumpPills(row)}</div></td>
+          <td class="activity-ppm">${escapeHtml(ppmText)}</td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+function switchView(view) {
+  const isHistory = view === "history";
+  $("viewDashboard")?.classList.toggle("hidden", isHistory);
+  $("viewHistory")?.classList.toggle("hidden", !isHistory);
+
+  $("tabDashboard")?.classList.toggle("active", !isHistory);
+  $("tabHistory")?.classList.toggle("active", isHistory);
+
+  $("tabDashboard")?.setAttribute("aria-pressed", String(!isHistory));
+  $("tabHistory")?.setAttribute("aria-pressed", String(isHistory));
+
+  if (!isHistory && chart) {
+    chart.resize();
+  }
+}
+
+$("tabDashboard")?.addEventListener("click", () => switchView("dashboard"));
+$("tabHistory")?.addEventListener("click", () => switchView("history"));
+
+document.querySelectorAll(".filter-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activityFilter = btn.dataset.filter || "all";
+    document.querySelectorAll(".filter-pill").forEach(el => {
+      el.classList.toggle("active", el === btn);
+    });
+    renderActivityTable();
+  });
+});
 
 // ==========================================================
 // 22. TOMBOL KONEKSI ULANG MQTT
